@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elan Musq AI — @elanmusq</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cyan:  #00e5ff;
+      --dark:  #020810;
+      --panel: rgba(4, 16, 32, 0.72);
+      --border: rgba(0, 229, 255, 0.1);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--dark);
+      font-family: 'Space Grotesk', sans-serif;
+      color: #fff;
+    }
+
+    /* ── BACKGROUND ── */
+    #bg {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%,   rgba(0,90,160,0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 50% 100%, rgba(0,30,70,0.2)  0%, transparent 70%),
+        var(--dark);
+    }
+    #bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.022) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+
+    #particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+    /* ── LAYOUT ── */
+    #scene {
+      position: relative; z-index: 2;
+      width: 100vw; height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    /* ── HEADER ── */
+    #header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 36px 0;
+    }
+    .status-badge {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.62rem; letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.35);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      padding: 7px 14px;
+    }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #00ff88; box-shadow: 0 0 8px #00ff88;
+      animation: pdot 2s ease-in-out infinite;
+    }
+    @keyframes pdot { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    #title-block { text-align: center; }
+    #title-block h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.2rem, 2.6vw, 2.1rem);
+      font-weight: 900;
+      letter-spacing: 0.3em;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(0,229,255,0.45);
+    }
+    #title-block .handle {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(0.65rem, 1.1vw, 0.85rem);
+      letter-spacing: 0.2em;
+      color: var(--cyan);
+      margin-top: 5px;
+      text-shadow: 0 0 12px var(--cyan);
+    }
+    #title-block .handle a { color: inherit; text-decoration: none; }
+    #title-block .handle a:hover { text-decoration: underline; }
+
+    .follow-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; color: #000;
+      border: none; border-radius: 22px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      padding: 9px 22px;
+      cursor: pointer; text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .follow-btn:hover { background: #ddd; transform: scale(1.03); }
+    .follow-btn svg { width: 15px; height: 15px; }
+
+    /* ── CENTER ── */
+    #center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 64px;
+      padding: 0 40px;
+    }
+
+    /* head */
+    #head-wrap {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(0,229,255,0.1);
+      pointer-events: none;
+      animation: spin linear infinite;
+    }
+    .ring-1 { width: 420px; height: 420px; animation-duration: 20s; border-style: dashed; }
+    .ring-2 { width: 320px; height: 320px; animation-duration: 14s; animation-direction: reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ring::before {
+      content: '';
+      position: absolute; width: 6px; height: 6px;
+      background: var(--cyan); border-radius: 50%;
+      top: -3px; left: 50%; transform: translateX(-50%);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    #glow-orb {
+      position: absolute;
+      width: 280px; height: 280px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,110,200,0.16) 0%, transparent 70%);
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+    @keyframes glowPulse { 0%,100%{opacity:0.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.08)} }
+
+    #scan-line {
+      position: absolute; z-index: 3;
+      left: -20px; right: -20px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      pointer-events: none;
+      animation: scanMove 5s ease-in-out infinite;
+    }
+    @keyframes scanMove {
+      0%   { top: 15%; opacity: 0; }
+      8%   { opacity: 0.5; }
+      92%  { opacity: 0.5; }
+      100% { top: 85%; opacity: 0; }
+    }
+
+    #head-img {
+      position: relative; z-index: 2;
+      height: 54vh; max-height: 500px;
+      display: block;
+      mix-blend-mode: screen;
+      filter: brightness(1.05) contrast(1.1);
+      animation: float 7s ease-in-out infinite;
+      transition: filter 0.3s;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+    /* info panel */
+    #info {
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .info-card h3 {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
+      color: var(--cyan);
+      opacity: 0.75;
+      margin-bottom: 10px;
+    }
+    .info-card p {
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.65);
+      font-weight: 400;
+    }
+    .info-card p strong {
+      color: #fff;
+      font-weight: 600;
+    }
+    .info-card p a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .info-card p a:hover { text-decoration: underline; }
+
+    .tag-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    }
+    .tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+      color: rgba(0,229,255,0.7);
+      background: rgba(0,229,255,0.05);
+    }
+
+    /* ── FOOTER / TICKER ── */
+    #footer {
+      padding: 0 36px 20px;
+    }
+    #ticker-wrap {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: rgba(0,229,255,0.025);
+      padding: 7px 16px;
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      color: rgba(0,229,255,0.45);
+      white-space: nowrap;
+    }
+    #ticker {
+      display: inline-block;
+      animation: tickScroll 38s linear infinite;
+    }
+    @keyframes tickScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    @media (max-width: 860px) {
+      #center { flex-direction: column; gap: 24px; padding: 0 20px; }
+      #info { max-width: 100%; }
+      #head-img { height: 38vh; }
+      .ring-1 { width: 280px; height: 280px; }
+      .ring-2 { width: 200px; height: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="bg"></div>
+<canvas id="particles"></canvas>
+
+<div id="scene">
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="status-badge">
+      <span class="pulse-dot"></span>
+      AGENT ONLINE
+    </div>
+
+    <div id="title-block">
+      <h1>ELAN MUSQ AI</h1>
+      <div class="handle"><a href="https://x.com/elanmusq" target="_blank">@elanmusq</a></div>
+    </div>
+
+    <a class="follow-btn" href="https://x.com/elanmusq" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+      Follow on 𝕏
+    </a>
+  </header>
+
+  <!-- CENTER -->
+  <div id="center">
+
+    <!-- HEAD -->
+    <div id="head-wrap">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div id="glow-orb"></div>
+      <div id="scan-line"></div>
+      <img id="head-img" src="tom-veg-1.jpg" alt="Elan Musq AI" />
+    </div>
+
+    <!-- INFO -->
+    <div id="info">
+
+      <div class="info-card">
+        <h3>// WHAT IS THIS</h3>
+        <p>
+          <strong>Elan Musq AI</strong> is an autonomous AI agent running on 𝕏. It reads the timeline, engages with posts, and replies — powered by a custom 3D AI model.
+        </p>
+        <div class="tag-row">
+          <span class="tag">AI AGENT</span>
+          <span class="tag">AUTONOMOUS</span>
+          <span class="tag">𝕏 NATIVE</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>// HOW IT WORKS</h3>
+        <p>
+          The agent monitors 𝕏 in real time, processes conversations using a large language model, and replies as <a href="https://x.com/elanmusq" target="_blank">@elanmusq</a>. No human in the loop. Fully automated.
+        </p>
+      </div>
+
+      <div class="info-card">
+        <h3>// FOLLOW & INTERACT</h3>
+        <p>
+          Tag <a href="https://x.com/elanmusq" target="_blank"><strong>@elanmusq</strong></a> on 𝕏 and the agent will reply. It's live right now.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="footer">
+    <div id="ticker-wrap">
+      <span id="ticker">
+        @elanmusq — AUTONOMOUS AI AGENT ON 𝕏 &nbsp;·&nbsp; TAG @elanmusq AND GET A REPLY &nbsp;·&nbsp; POWERED BY A CUSTOM 3D AI MODEL &nbsp;·&nbsp; FULLY AUTONOMOUS · NO HUMAN IN THE LOOP &nbsp;·&nbsp; FOLLOW AT x.com/elanmusq &nbsp;·&nbsp;
+        @elanmusq — AUTONOMOUS AI AGENT ON 𝕏 &nbsp;·&nbsp; TAG @elanmusq AND GET A REPLY &nbsp;·&nbsp; POWERED BY A CUSTOM 3D AI MODEL &nbsp;·&nbsp; FULLY AUTONOMOUS · NO HUMAN IN THE LOOP &nbsp;·&nbsp; FOLLOW AT x.com/elanmusq &nbsp;·&nbsp;
+      </span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+// particles
+const cvs = document.getElementById('particles');
+const ctx = cvs.getContext('2d');
+let W, H;
+const pts = [];
+function resize() { W = cvs.width = innerWidth; H = cvs.height = innerHeight; }
+resize(); window.addEventListener('resize', resize);
+for (let i = 0; i < 65; i++) pts.push({
+  x: Math.random()*1920, y: Math.random()*1080,
+  vx: (Math.random()-.5)*.18, vy: (Math.random()-.5)*.18,
+  r: Math.random()*1.1+.3, a: Math.random()*.5+.1
+});
+(function draw() {
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p => {
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,229,255,${p.a*.35})`; ctx.fill();
+  });
+  for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<120){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+      ctx.strokeStyle=`rgba(0,229,255,${(1-d/120)*.05})`;ctx.stroke();}
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
